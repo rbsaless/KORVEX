@@ -18,29 +18,32 @@
 </aside>
 <main>
 <section id="t0"><div id="bs"></div></section>
-<section id="t1"><h2>Import</h2><p class="mut lead">Bring in an episode and KORVEX turns its dialogue into your word list.</p>
-<div class="card step"><span class="sn">1</span><div><b>Add an episode</b>
-<p class="mut">Upload a .txt/.srt file with the transcript (or a .json progress file you saved earlier).</p>
+<section id="t1"><h2>Import</h2><p class="mut lead">Bring in an episode transcript and KORVEX turns its dialogue into your word list.</p>
+<div class="card"><b>Episode transcript</b>
+<p class="mut">Upload a .txt, .srt or .vtt file with the dialogue, or paste the text below.</p>
 <div class="row"><input type="file" id="f" accept=".txt,.srt,.json,.vtt"><button class="g" onclick="paste()">Use pasted text</button></div>
-<textarea id="pt" placeholder="Or paste the transcript here…" style="margin-top:10px"></textarea></div></div>
-<div class="card step"><span class="sn">2</span><div><b>Save your progress</b>
-<div class="row" style="margin-top:10px"><button class="p" onclick="dl()">Download progress (JSON)</button>
-<label class="mut">New words per lesson <input id="np" type="number" min="1" max="50" style="width:76px"></label></div>
-<p class="mut" id="sv">Progress is also saved in this browser. Download the JSON to back it up or use it on another device.</p></div></div></section>
-<section id="t2"><h2>Vocabulary</h2><p class="mut lead">Give each word a meaning and it joins your study cards.</p>
+<textarea id="pt" placeholder="Or paste the transcript here…" style="margin-top:10px"></textarea>
+<p class="mut" id="imv"></p></div></section>
+<section id="t2"><h2>Vocabulary</h2><p class="mut lead">Every word from your episodes, with its meaning and romanization.</p>
+<div class="card gem"><b>Fill meanings automatically with Gemini</b>
+<p class="mut">Finds the English meaning, romanization and dictionary form for every word that has none yet. Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. The key stays in this browser only and is not part of your progress file. The words and their example sentences are sent to Google.</p>
+<div class="row" style="margin-top:12px"><input id="gk" type="password" placeholder="Gemini API key" autocomplete="off" onchange="GM.k=this.value.trim();gsave()"><input id="gm" type="text" placeholder="Model" style="max-width:220px" onchange="GM.m=this.value.trim()||'gemini-flash-latest';gsave()"></div>
+<div class="row" style="margin-top:10px"><button class="p" id="gb" onclick="gfill()">Fill missing</button><label class="mut"><input type="checkbox" id="ga" onchange="GM.auto=this.checked?1:0;gsave()"> Fill automatically after each import</label></div>
+<p class="mut" id="gs"></p></div>
+<details class="alt"><summary>Fill with Claude instead</summary>
 <div class="card"><b>Easy mode: translate via file</b>
 <p class="mut">1) Download the pending words. 2) Send the file to Claude and ask it to return the filled-in JSON. 3) Import the file it gives you.</p>
 <div class="row"><button class="p" onclick="expP()">Download pending words</button>
 <label class="mut">Import translations: <input type="file" id="fi" accept=".json,.txt"></label></div>
 <p class="mut" id="ex"></p></div>
-<div class="card"><b>Alternative: copy and paste</b>
+<div class="card"><b>Copy and paste</b>
 <p class="mut">1) Copy the prompt, 2) paste it into Claude, 3) paste the reply (JSON) below.</p>
 <div class="row"><button class="g" onclick="mkPrompt()">Generate prompt (60 most frequent words without a meaning)</button></div>
 <textarea id="pr" readonly placeholder="The prompt appears here" style="margin-top:10px"></textarea>
 <div class="row" style="margin-top:8px"><button class="g" onclick="cp()">Copy</button></div>
 <textarea id="rs" placeholder="Paste the JSON Claude returned here" style="margin-top:10px"></textarea>
-<div class="row" style="margin-top:10px"><button class="p" onclick="imp()">Import meanings</button><span class="mut" id="im"></span></div></div>
-<div class="card"><input id="q" placeholder="Filter words…" oninput="vocab()" style="width:100%;margin-bottom:8px;border-radius:99px">
+<div class="row" style="margin-top:10px"><button class="p" onclick="imp()">Import meanings</button><span class="mut" id="im"></span></div></div></details>
+<div class="card" style="margin-top:14px"><input id="q" placeholder="Filter words…" oninput="vocab()" style="width:100%;margin-bottom:8px;border-radius:99px">
 <table id="vt"></table></div></section>
 <section id="t3"><div class="card" id="st"></div></section>
 <section id="t4"><h2>Episode</h2><p class="mut lead"><span class="k">Green</span> words you know, <span class="u">red</span> words still to learn.</p>
@@ -48,6 +51,15 @@
 <select id="ord" onchange="eps()"><option value="0">Easiest first</option><option value="1">Original order</option></select></div><div id="lns"></div></div></section>
 <section id="t5"><div id="pg"></div></section>
 <section id="t6"><div id="wv"></div></section>
+<section id="t7"><h2>Save</h2><p class="mut lead">Your progress lives in this browser. Download a backup, or load one to continue on another device.</p>
+<div class="card"><b>Save progress</b>
+<p class="mut">Downloads a JSON file with your words, episodes and reviews.</p>
+<div class="row" style="margin-top:10px"><button class="p" onclick="dl()">Download progress (JSON)</button>
+<label class="mut">New words per lesson <input id="np" type="number" min="1" max="50" style="width:76px"></label></div>
+<p class="mut" id="sv"></p></div>
+<div class="card"><b>Load progress</b>
+<p class="mut">Choose a progress file you saved earlier. It replaces the progress in this browser.</p>
+<input type="file" id="fl" accept=".json"></div></section>
 </main>
 </div>
 <script src="js/curriculum.js"></script>

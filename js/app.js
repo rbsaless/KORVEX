@@ -20,8 +20,8 @@ const toks=l=>(l.match(/[가-힣]+/g)||[]).map(stem);
 try{const x=localStorage.getItem(KEY);if(x){S=JSON.parse(x);migrate()}}catch(e){}
 const known=w=>S.words[w]&&S.words[w].box>=3;
 const D=[0,1,3,7,14,30,60];
-const tabs=['Learn','Import','Vocabulary','Study','Episode','Progress','Write'];
-const ICO=['M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.500-1.500-8 0zM12 5.5V19','M12 4v11m0 0-4-4m4 4 4-4M5 20h14','M4 6h16M4 12h16M4 18h10','M4 8l8-4 8 4-8 4zM4 12l8 4 8-4M4 16l8 4 8-4','M7 4l13 8-13 8z','M5 20v-9M12 20V4M19 20v-6','M4 20l1-4L16 5l3 3L8 19zM14 7l3 3'],SH={2:'Vocab'};
+const tabs=['Learn','Import','Vocabulary','Study','Episode','Progress','Write','Save'];
+const ICO=['M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.500-1.500-8 0zM12 5.5V19','M12 4v11m0 0-4-4m4 4 4-4M5 20h14','M4 6h16M4 12h16M4 18h10','M4 8l8-4 8 4-8 4zM4 12l8 4 8-4M4 16l8 4 8-4','M7 4l13 8-13 8z','M5 20v-9M12 20V4M19 20v-6','M4 20l1-4L16 5l3 3L8 19zM14 7l3 3','M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6'],SH={2:'Vocab'};
 const ic=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[i]}"/></svg>`;
 const CEL=`<svg class="cele" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-width="5" stroke-linecap="round"><path d="M24 4a20 20 0 0 1 20 20" stroke="var(--l1)"/><path d="M44 24a20 20 0 0 1-20 20" stroke="var(--l2)"/><path d="M24 44A20 20 0 0 1 4 24" stroke="var(--l3)"/><path d="M4 24A20 20 0 0 1 24 4" stroke="var(--l4)"/><path d="M16 25l5.5 5.5L32.5 18" stroke="var(--fg)" stroke-width="4"/></g></svg>`;
 $('nav').innerHTML=tabs.map((t,i)=>`<button onclick="tab(${i})" id="b${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[i]}"/></svg>${SH[i]?`<span class="lg-l">${t}</span><span class="sh-l">${SH[i]}</span>`:`<span>${t}</span>`}</button>`).join('');
@@ -121,10 +121,10 @@ function clean(txt){return txt.split(/\r?\n/).map(l=>l.replace(/<[^>]*>|\[[^\]]*
 function addEp(name,lines){if(!lines.length){alert('No Korean sentences found.');return}
  S.eps.push({name,lines});
  lines.forEach(l=>toks(l).forEach(w=>{const o=S.words[w]||(S.words[w]={f:0,en:'',rom:'',base:'',box:0,n:0,due:0,ex:l});o.f++;if(!o.b&&(!o.ex||l.length<o.ex.length))o.ex=l}));
- save();$('sv').textContent=`Episode "${name}" added: ${lines.length} sentences, ${Object.keys(S.words).length} words in total.`;tab(2)}
+ save();$('imv').textContent=`Episode "${name}" added: ${lines.length} sentences, ${Object.keys(S.words).length} words in total.`;tab(2);if(GM.k&&GM.auto)gfill()}
 $('f').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();
  if(f.name.endsWith('.json')){try{const j=JSON.parse(t);
-  if(j.words&&j.eps){S=j;migrate();save();$('np').value=S.np||10;$('sv').textContent='Progress loaded!';return}
+  if(j.words&&j.eps){alert('This is a progress file. Load it in the Save tab.');return}
   const arr=[];(function w(x){if(typeof x=='string')arr.push(x);else if(x&&typeof x=='object')Object.values(x).forEach(w)})(j);
   return addEp(f.name,clean(arr.join('\n')))}catch(er){alert('Invalid JSON')}}
  addEp(f.name,clean(t))};
@@ -133,7 +133,7 @@ $('np').value=S.np||10;$('np').onchange=()=>{S.np=+$('np').value||10;save()};
 function dl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
  a.download='korvex-progress-'+new Date().toISOString().slice(0,10)+'.json';a.click()}
 const sorted=()=>Object.keys(S.words).sort((a,b)=>S.words[b].f-S.words[a].f);
-function vocab(){const q=$('q').value.trim().toLowerCase();
+function vocab(){gc();const q=$('q').value.trim().toLowerCase();
  $('vt').innerHTML=sorted().filter(w=>!q||w.includes(q)||(S.words[w].en||'').toLowerCase().includes(q)).slice(0,150).map(w=>{const o=S.words[w];
  return `<tr><td style="font-size:20px" class="serif">${esc(w)}<div class="mut">${o.f}×</div></td><td><input data-k="${esc(w)}" data-f="en" placeholder="meaning (English)" value="${esc(o.en)}"><input data-k="${esc(w)}" data-f="rom" placeholder="romanization" value="${esc(o.rom)}"></td></tr>`}).join('')||'<tr><td class="mut">Import an episode first.</td></tr>'}
 $('vt').oninput=e=>{const k=e.target.dataset.k;if(k){S.words[k][e.target.dataset.f]=e.target.value;save()}};
@@ -200,4 +200,27 @@ function prog(){const ws=Object.values(S.words),tot=ws.reduce((a,o)=>a+o.f,0)||1
  const ep=S.eps.map(e=>{const ok=e.lines.filter(l=>toks(l).every(known)).length;return `<div class="epr"><div class="row"><span>${esc(e.name)}</span><span class="mut">${ok}/${e.lines.length} understood</span></div><div class="bar"><i style="width:${Math.round(ok/e.lines.length*100)}%"></i></div></div>`}).join('');
  const dy=Object.entries(L).slice(-7),mx=Math.max(1,...dy.map(x=>x[1]));
  $('pg').innerHTML=`<h2>Progress</h2><p class="mut lead">Where you stand today.</p><div class="bento pg"><div class="tile cov"><div class="ring big" style="--p:${pct}"><b>${pct}<small>%</small></b></div><div><b class="cap">Text coverage</b><p class="mut">of the spoken words in your episodes. Around 90–95% is enough to watch with good comprehension.</p></div></div><div class="tile st lv1"><b>${S.bu||0}<small>/${UNITS.length}</small></b><span>units</span></div><div class="tile st lv4"><b>${nl}<small>/${ws.length}</small></b><span>words learned</span></div><div class="tile st lv3"><b>${td}</b><span>cards today</span></div><div class="tile wide a"><h3>Episodes</h3>${ep||'<p class="mut">Import an episode to see how much you understand.</p>'}</div><div class="tile wide b lv2"><h3>Last 7 days</h3>${dy.length?`<div class="days">${dy.map(([d,n])=>`<i title="${n} cards"><b>${n}</b><u style="height:${Math.max(8,Math.round(n/mx*80))}px"></u>${d.slice(5)}</i>`).join('')}</div>`:'<p class="mut">Study a few cards and your week appears here.</p>'}</div></div>`}
+// ---------- LOAD PROGRESS / GEMINI ----------
+$('fl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!(x.words&&x.eps))throw 0;S=x;migrate();save();$('np').value=S.np||10;$('sv').textContent='Progress loaded: '+Object.keys(S.words).length+' words.'}catch(er){alert('This is not a KORVEX progress file.')}e.target.value=''};
+const GK='kr_gemini_v1';let GM={k:'',m:'gemini-flash-latest',auto:0},GB=false;
+try{Object.assign(GM,JSON.parse(localStorage.getItem(GK)||'{}'))}catch(e){}
+const gsave=()=>{try{localStorage.setItem(GK,JSON.stringify(GM))}catch(e){}};
+const gc=()=>{const n=Object.values(S.words).filter(o=>!o.en||!o.rom).length;$('gb').textContent=GB?'Working…':n?`Fill ${n} missing`:'Nothing missing'};
+const GP='You are a Korean teacher for English speakers. Each line below is a word taken from a Korean drama transcript, followed by an example sentence. It may be conjugated, have a particle attached, or be a name, slang or an interjection. For every line return one object, in the same order: ko (exactly as given), base (dictionary form; same as ko if it is already the base form or a name), en (short English meaning, 1 to 4 words, chosen using the example sentence), rom (Revised Romanization of ko, lowercase, no hyphens).\n\n';
+async function gcall(lines){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GM.m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GM.k},
+ body:JSON.stringify({contents:[{parts:[{text:GP+lines}]}],generationConfig:{temperature:.2,responseMimeType:'application/json',responseSchema:{type:'ARRAY',items:{type:'OBJECT',properties:{ko:{type:'STRING'},base:{type:'STRING'},en:{type:'STRING'},rom:{type:'STRING'}},required:['ko','base','en','rom'],propertyOrdering:['ko','base','en','rom']}}}})});
+ if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status+(m?' · '+m:''))}
+ const d=await r.json();return JSON.parse(d.candidates[0].content.parts.map(p=>p.text||'').join(''))}
+async function gfill(){if(GB)return;const st=$('gs');GM.k=$('gk').value.trim()||GM.k;GM.m=$('gm').value.trim()||'gemini-flash-latest';gsave();
+ if(!GM.k){st.textContent='Paste your Gemini API key first.';return}
+ const ws=sorted().filter(w=>!S.words[w].en||!S.words[w].rom);if(!ws.length){st.textContent='Every word already has a meaning and romanization.';return}
+ GB=true;$('gb').disabled=true;gc();let done=0;
+ try{for(let i=0;i<ws.length;i+=40){const ch=ws.slice(i,i+40);st.textContent=`Working… ${done} of ${ws.length} words`;
+  const a=await gcall(ch.map(w=>`${w} | ${S.words[w].ex||''}`).join('\n'));
+  a.forEach((x,k)=>{const o=S.words[a.length==ch.length?ch[k]:x&&x.ko];if(!o||!x)return;if(!o.en&&x.en)o.en=x.en;if(!o.rom&&x.rom)o.rom=x.rom;if(!o.base&&x.base)o.base=x.base;done++});
+  save();vocab();await new Promise(r=>setTimeout(r,800))}
+  st.textContent=`Done: ${done} words filled.`}
+ catch(e){st.textContent=`Stopped after ${done} words. ${e.message}. Run it again to continue.`}
+ GB=false;$('gb').disabled=false;gc();vocab()}
+$('gk').value=GM.k;$('gm').value=GM.m;$('ga').checked=!!GM.auto;
 tab(0);
