@@ -207,18 +207,22 @@ try{Object.assign(GM,JSON.parse(localStorage.getItem(GK)||'{}'))}catch(e){}
 const gsave=()=>{try{localStorage.setItem(GK,JSON.stringify(GM))}catch(e){}};
 const gc=()=>{const n=Object.values(S.words).filter(o=>!o.en||!o.rom).length;$('gb').textContent=GB?'Working…':n?`Fill ${n} missing`:'Nothing missing'};
 const GP='You are a Korean teacher for English speakers. Each line below is a word taken from a Korean drama transcript, followed by an example sentence. It may be conjugated, have a particle attached, or be a name, slang or an interjection. For every line return one object, in the same order: ko (exactly as given), base (dictionary form; same as ko if it is already the base form or a name), en (short English meaning, 1 to 4 words, chosen using the example sentence), rom (Revised Romanization of ko, lowercase, no hyphens).\n\n';
-async function gcall(lines){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GM.m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GM.k},
+const gsleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function gcall(lines,onwait){for(let t=0;;t++){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GM.m)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GM.k},
  body:JSON.stringify({contents:[{parts:[{text:GP+lines}]}],generationConfig:{temperature:.2,responseMimeType:'application/json',responseSchema:{type:'ARRAY',items:{type:'OBJECT',properties:{ko:{type:'STRING'},base:{type:'STRING'},en:{type:'STRING'},rom:{type:'STRING'}},required:['ko','base','en','rom'],propertyOrdering:['ko','base','en','rom']}}}})});
- if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error(r.status+(m?' · '+m:''))}
- const d=await r.json();return JSON.parse(d.candidates[0].content.parts.map(p=>p.text||'').join(''))}
+ if(r.ok){const d=await r.json();return JSON.parse(d.candidates[0].content.parts.map(p=>p.text||'').join(''))}
+ let m='';try{m=(await r.json()).error.message}catch(e){}
+ if((r.status==429||r.status==503)&&t<8){const q=/retry in ([\d.]+)s/i.exec(m);const w=Math.min(65,Math.ceil(q?parseFloat(q[1]):20)+2);
+  for(let s=w;s>0;s--){if(onwait)onwait(s);await gsleep(1000)}continue}
+ throw new Error(r.status+(m?' \u00b7 '+m:''))}}
 async function gfill(){if(GB)return;const st=$('gs');GM.k=$('gk').value.trim()||GM.k;GM.m=$('gm').value.trim()||'gemini-flash-latest';gsave();
  if(!GM.k){st.textContent='Paste your Gemini API key first.';return}
  const ws=sorted().filter(w=>!S.words[w].en||!S.words[w].rom);if(!ws.length){st.textContent='Every word already has a meaning and romanization.';return}
  GB=true;$('gb').disabled=true;gc();let done=0;
- try{for(let i=0;i<ws.length;i+=40){const ch=ws.slice(i,i+40);st.textContent=`Working… ${done} of ${ws.length} words`;
-  const a=await gcall(ch.map(w=>`${w} | ${S.words[w].ex||''}`).join('\n'));
+ try{for(let i=0;i<ws.length;i+=20){const ch=ws.slice(i,i+20);st.textContent=`Working… ${done} of ${ws.length} words`;
+  const a=await gcall(ch.map(w=>`${w} | ${(S.words[w].ex||'').slice(0,100)}`).join('\n'),s=>{st.textContent=`Google speed limit reached. Waiting ${s}s and continuing\u2026 (${done} of ${ws.length} words)`});
   a.forEach((x,k)=>{const o=S.words[a.length==ch.length?ch[k]:x&&x.ko];if(!o||!x)return;if(!o.en&&x.en)o.en=x.en;if(!o.rom&&x.rom)o.rom=x.rom;if(!o.base&&x.base)o.base=x.base;done++});
-  save();vocab();await new Promise(r=>setTimeout(r,800))}
+  save();vocab();await gsleep(4000)}
   st.textContent=`Done: ${done} words filled.`}
  catch(e){st.textContent=`Stopped after ${done} words. ${e.message}. Run it again to continue.`}
  GB=false;$('gb').disabled=false;gc();vocab()}
