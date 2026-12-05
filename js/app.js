@@ -22,6 +22,8 @@ const known=w=>S.words[w]&&S.words[w].box>=3;
 const D=[0,1,3,7,14,30,60];
 const tabs=['Learn','Import','Vocabulary','Study','Episode','Progress','Write'];
 const ICO=['M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.500-1.500-8 0zM12 5.5V19','M12 4v11m0 0-4-4m4 4 4-4M5 20h14','M4 6h16M4 12h16M4 18h10','M4 8l8-4 8 4-8 4zM4 12l8 4 8-4M4 16l8 4 8-4','M7 4l13 8-13 8z','M5 20v-9M12 20V4M19 20v-6','M4 20l1-4L16 5l3 3L8 19zM14 7l3 3'],SH={2:'Vocab'};
+const ic=i=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[i]}"/></svg>`;
+const CEL=`<svg class="cele" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-width="5" stroke-linecap="round"><path d="M24 4a20 20 0 0 1 20 20" stroke="var(--l1)"/><path d="M44 24a20 20 0 0 1-20 20" stroke="var(--l2)"/><path d="M24 44A20 20 0 0 1 4 24" stroke="var(--l3)"/><path d="M4 24A20 20 0 0 1 24 4" stroke="var(--l4)"/><path d="M16 25l5.5 5.5L32.5 18" stroke="var(--fg)" stroke-width="4"/></g></svg>`;
 $('nav').innerHTML=tabs.map((t,i)=>`<button onclick="tab(${i})" id="b${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICO[i]}"/></svg>${SH[i]?`<span class="lg-l">${t}</span><span class="sh-l">${SH[i]}</span>`:`<span>${t}</span>`}</button>`).join('');
 function tab(i){tabs.forEach((_,j)=>{$('t'+j).style.display=j==i?'':'none';$('b'+j).className=j==i?'on':''});
  const d=(S.log||{})[new Date().toISOString().slice(0,10)]||0;$('today').textContent=d+' cards today';
@@ -30,12 +32,12 @@ const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 const hl=(w,t)=>esc(t).split(w).join(`<mark>${w}</mark>`);
 const hl1=(w,t)=>esc(t).replace(w,`<mark>${w}</mark>`);
 function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-const spk=t=>`<button class="g sm" data-t="${esc(t)}" onclick="say(this.dataset.t)">Listen</button>`;
+const spk=t=>`<button class="g sm spk" data-t="${esc(t)}" onclick="say(this.dataset.t)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>Listen</button>`;
 
 // ---------- BASICS ----------
-function basics(){basics0();const n=S.bu||0,u=n<CORE?UNITS[n]:null,due=Object.values(S.words).filter(o=>o.en&&o.due<=Date.now()).length,ti=WTK.findIndex(k=>wUnlocked(k)&&!(S.wr&&S.wr[k.id]&&S.wr[k.id].ok)),r=[[`Review <b>${due}</b> cards`,'tab(3)']];
- if(u)r.push([`New: <b>${esc(u.t)}</b>`,`startUnit(${n})`]);if(ti>=0)r.push([`Write: <b>${esc(WTK[ti].t)}</b>`,`tab(6);wOpen(WTK[${ti}].id)`]);
- $('bs').insertAdjacentHTML('afterbegin',`<div class="today"><h2>Today</h2><span class="mut">about 15 minutes</span><ol>${r.map((x,i)=>`<li><span class="n">${i+1}</span><span class="tx">${x[0]}</span><button class="sm" onclick="${x[1]}">Start</button></li>`).join('')}</ol></div>`)}
+function basics(){basics0();const n=S.bu||0,u=n<CORE?UNITS[n]:null,due=Object.values(S.words).filter(o=>o.en&&o.due<=Date.now()).length,ti=WTK.findIndex(k=>wUnlocked(k)&&!(S.wr&&S.wr[k.id]&&S.wr[k.id].ok)),r=[[`Review <b>${due}</b> cards`,'tab(3)',3]];
+ if(u)r.push([`New: <b>${esc(u.t)}</b>`,`startUnit(${n})`,0]);if(ti>=0)r.push([`Write: <b>${esc(WTK[ti].t)}</b>`,`tab(6);wOpen(WTK[${ti}].id)`,6]);
+ $('bs').insertAdjacentHTML('afterbegin',`<div class="today"><h2>Today<span class="ko-d" lang="ko">오늘</span></h2><span class="mut">about 15 minutes</span><ol>${r.map((x,i)=>`<li><span class="n">${ic(x[2])}</span><span class="tx">${x[0]}</span><button class="sm" onclick="${x[1]}">Start</button></li>`).join('')}</ol></div>`)}
 function basics0(){B=null;const done=Math.min(S.bu||0,CORE);
  $('bs').innerHTML=`<div class="hero"><div class="row sp"><h2>Your path</h2><div class="num">${done}<small>/ ${CORE} units</small></div></div><p class="mut">From first words to full texts. Words come in order of usefulness in everyday speech (my own judgment of frequency, not a counted corpus), so the early units cover the most. Every sentence only uses words you already met.</p></div>`+stagesHTML(done)}
 function unitHTML(u,i,done){const lib=!!u.tp,st=lib?((S.lib||{})[u.t]?'done':'now'):(i<done?'done':i==done?'now':'lock');
@@ -63,7 +65,7 @@ function bNext(){const s=B.cur=B.q.shift();if(!s)return bEnd();
   h=`<div class="lc"><div class="tag">New word</div><div class="big">${esc(x.ko)}</div><div class="c">${spk(x.ko)}</div><div class="en">${esc(x.en)}</div><div class="mut">${esc(x.rom)}</div>${x.ex?`<div class="sen">${hl1(x.ko,x.ex)}<div class="tr">${esc(x.exEn)}</div></div>${spk(x.ex).replace('class="g sm"','class="g sm" style="display:block;margin:0 auto"')}`:''}${u.tip&&x===u.items[0]?`<div class="tip">${esc(u.tip)}</div>`:''}<button class="p w" onclick="bNext()">Next</button></div>`}
  else if(s.t=='grow'){h=`<div class="tag">Make it longer</div><p class="mut c">Each line adds one piece. Read them from top to bottom.</p>${u.lad.map(y=>`<div class="sen" style="font-size:20px;margin:10px 0">${esc(y.ko)}<div class="tr">${esc(y.en)}</div></div>`).join('')}<button class="p w" onclick="bNext()">Next</button>`}
  else if(s.t=='read'){h=`<div class="tag">Your text</div><p class="mut c">Read it first, then check the translation.</p><div class="sen" style="font-size:20px;text-align:left">${u.txt.map(y=>`<p style="margin:8px 0">${esc(y.ko)}</p>`).join('')}</div><div id="rt" class="mut" style="display:none">${u.txt.map(y=>`<p style="margin:4px 0">${esc(y.en)}</p>`).join('')}</div><button class="g w" onclick="$('rt').style.display='';this.remove()">Show translation</button><button class="p w" onclick="bNext()">Next</button>`}
- else if(s.t=='b'){const tk=s.ko.split(' ');B.bd={tk,p:[],ko:s.ko};h=`<div class="tag">Build the sentence</div><div class="en" style="font-size:20px;margin:12px 0">${esc(s.en)}</div><div class="sen" id="ba" style="min-height:64px;border-bottom:2px dashed var(--bd)"></div><div class="row" style="justify-content:center" id="bk">${shuf(tk.map((t,k)=>[t,k])).map(([t,k])=>`<button class="serif" style="font-size:18px" data-i="${k}" onclick="bTap(this)">${esc(t)}</button>`).join('')}</div><div id="bt" style="margin-top:10px"></div>`}
+ else if(s.t=='b'){const tk=s.ko.split(' ');B.bd={tk,p:[],ko:s.ko};h=`<div class="tag">Build the sentence</div><div class="en" style="font-size:20px;margin:12px 0">${esc(s.en)}</div><div class="sen" id="ba" style="min-height:64px;border-bottom:2px dashed var(--bd)"></div><div class="row" style="justify-content:center" id="bk">${shuf(tk.map((t,k)=>[t,k])).map(([t,k])=>`<button class="serif tok" data-i="${k}" onclick="bTap(this)">${esc(t)}</button>`).join('')}</div><div id="bt" style="margin-top:10px"></div>`}
  else{let big,q,ok,ops;const P=B.seen;
   if(s.t=='w'){big=`<div class="big">${esc(x.ko)}</div>`;q='What does it mean?';ok=x.en;ops=P.map(y=>y.en)}
   else if(s.t=='r'){big=`<div class="en" style="font-size:30px;margin:14px 0">${esc(x.en)}</div>`;q='Which word is it?';ok=x.ko;ops=P.map(y=>y.ko)}
@@ -73,19 +75,19 @@ function bNext(){const s=B.cur=B.q.shift();if(!s)return bEnd();
  $('bs').innerHTML=`<div class="card lv${lvOf(u)}">${top}${h}</div>`}
 function bTap(b){const d=B.bd;d.p.push(+b.dataset.i);b.disabled=true;b.style.opacity=.3;const t=d.p.map(i=>d.tk[i]).join(' ');$('ba').textContent=t;
  if(d.p.length==d.tk.length){const ok=t==d.ko;$('bk').style.display='none';$('ba').style.color=ok?'var(--ok)':'var(--bad)';
-  $('bt').innerHTML=`<div class="mut c">${ok?'Correct!':'Correct order: '+esc(d.ko)}</div><button class="p w" onclick="bNext()">Next</button>`}
+  $('bt').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct!':'Correct order:'}</b>${ok?'':'<span class="serif">'+esc(d.ko)+'</span>'}</div><button class="p w" onclick="bNext()">Next</button>`}
  else $('bt').innerHTML='<div class="row" style="justify-content:center"><button class="g sm" onclick="bUndo()">Undo</button></div>'}
 function bUndo(){const d=B.bd,i=d.p.pop();if(i===undefined)return;const b=document.querySelector(`#bk [data-i="${i}"]`);b.disabled=false;b.style.opacity=1;$('ba').textContent=d.p.map(j=>d.tk[j]).join(' ');if(!d.p.length)$('bt').innerHTML=''}
 function bPick(b){const s=B.cur,ok=b.dataset.t==b.dataset.ok;
- document.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.dataset.t==x.dataset.ok){x.style.borderColor='var(--ok)';x.style.background='var(--ac2)'}});
- if(!ok){b.style.borderColor='var(--bad)';B.miss.add(s.x.ko);if(!s.r)B.q.splice(Math.min(2,B.q.length),0,{t:s.t,x:s.x,r:1});B.n++}
- const x=s.x;$('bt').innerHTML=`<div class="mut c">${ok?'Correct!':'Not quite.'} ${esc(x.ko)} ${esc(x.rom)} = ${esc(x.en)}</div><button class="p w" onclick="bNext()">Next</button>`}
+ document.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.dataset.t==x.dataset.ok)x.classList.add('right')});
+ if(!ok){b.classList.add('wrong');B.miss.add(s.x.ko);if(!s.r)B.q.splice(Math.min(2,B.q.length),0,{t:s.t,x:s.x,r:1});B.n++}
+ const x=s.x;$('bt').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct!':'Not quite.'}</b><span class="serif">${esc(x.ko)}</span> ${esc(x.rom)} = ${esc(x.en)}</div><button class="p w" onclick="bNext()">Next</button>`}
 function bEnd(){const u=UNITS[B.i],now=Date.now();
  u.items.forEach(x=>{const m=B.miss.has(x.ko),o=S.words[x.ko]||(S.words[x.ko]={f:0,base:'',box:0,n:0,due:0});
   Object.assign(o,{en:x.en,rom:x.rom,b:1,ex:x.ex,exEn:x.exEn});if(!o.n){o.n=1;o.box=m?0:1;o.due=m?0:now+864e5}else if(m)o.due=0});
  const lb=!!u.tp,first=!lb&&B.i==(S.bu||0);if(first)S.bu=B.i+1;if(lb){S.lib=S.lib||{};S.lib[u.t]=1}save();
  const nx=B.i+1<UNITS.length;
- $('bs').innerHTML=`<div class="card lv${lvOf(u)}"><div class="tag">Unit complete</div><h2 style="text-align:center;margin:6px 0">${esc(u.t)}</h2><p class="mut c">${B.miss.size?B.miss.size+' tricky words will come back in Study soon. ':''}The rest return tomorrow.</p>
+ $('bs').innerHTML=`<div class="card lv${lvOf(u)}">${CEL}<div class="tag">Unit complete</div><h2 style="text-align:center;margin:6px 0">${esc(u.t)}</h2><p class="mut c">${B.miss.size?B.miss.size+' tricky words will come back in Study soon. ':''}The rest return tomorrow.</p>
  <b>You can now read</b>${u.txt.length?u.txt.map(y=>`<div class="sen" style="font-size:20px;margin:10px 0">${esc(y.ko)}<div class="tr">${esc(y.en)}</div></div>`).join(''):u.items.filter(x=>x.ex).map(x=>`<div class="sen" style="font-size:20px;margin:10px 0">${hl1(x.ko,x.ex)}<div class="tr">${esc(x.exEn)}</div></div>`).join('')}
  <div class="row" style="justify-content:center;margin-top:12px">${nx&&first?`<button class="p" onclick="startUnit(${B.i+1})">Next unit</button>`:''}<button class="g" onclick="basics()">All units</button><button class="g" onclick="tab(3)">Go to Study</button></div></div>`;B=null}
 
@@ -99,7 +101,7 @@ function wcls(t,X){if(X.T.has(t))return'k';const n=t.length,ok=[1];for(let i=1;i
 function wUnlocked(k){const its=k.req.flatMap(u=>u.items),d=its.filter(taught).length;return k.frac?d>=its.length*k.frac:d==its.length}
 let WC=null;
 function wr(){WC=null;S.wr=S.wr||{};const done=WTK.filter(k=>S.wr[k.id]&&S.wr[k.id].ok).length;
- $('wv').innerHTML=`<b>Write</b><p class="mut">Writing is how words stick. Each task unlocks when you have learned its words, and checks that you only use words you know. ${done}/${WTK.length} done.</p>`+WTK.map(k=>{const u=wUnlocked(k),d=S.wr[k.id];return `<div class="un ${d&&d.ok?'done':u?'now':'lock'}"><div class="dot">${d&&d.ok?'✓':'✎'}</div><div class="ub"><b>${esc(k.t)}</b><div class="mut">${u?esc(k.p):'Unlocks after: '+esc(k.lbl)}</div>${u?`<button class="${d&&d.ok?'g sm':'p'}" onclick="wOpen('${esc(k.id).replace(/'/g,"\\'")}')">${d?'Open':'Start'}</button>`:''}</div></div>`}).join('')}
+ $('wv').innerHTML=`<h2>Write</h2><p class="mut lead">Writing is how words stick. Each task unlocks when you have learned its words, and checks that you only use words you know. ${done}/${WTK.length} done.</p>`+WTK.map(k=>{const u=wUnlocked(k),d=S.wr[k.id];return `<div class="un ${d&&d.ok?'done':u?'now':'lock'}"><div class="dot">${d&&d.ok?'✓':'✎'}</div><div class="ub"><b>${esc(k.t)}</b><div class="mut">${u?esc(k.p):'Unlocks after: '+esc(k.lbl)}</div>${u?`<button class="${d&&d.ok?'g sm':'p'}" onclick="wOpen('${esc(k.id).replace(/'/g,"\\'")}')">${d?'Open':'Start'}</button>`:''}</div></div>`}).join('')}
 function wOpen(id){const k=WTK.find(x=>x.id==id);WC=k;const d=S.wr[id],bank=[...new Map(k.bank.flatMap(u=>u.items).filter(taught).map(x=>[x.ko,x])).values()];
  $('wv').innerHTML=`<div class="row sp"><button class="g sm" onclick="wr()">Tasks</button><b>${esc(k.t)}</b></div><p>${esc(k.p)}</p>${k.f?`<p class="mut serif">Patterns: ${esc(k.f)}</p>`:''}<p class="mut">Goal: ${k.ms}+ sentences, ${k.nw}+ words you've learned${k.tp?', 4+ from this topic':''}${k.cap?', 3+ topics':''}.</p>${bank.length?`<div class="mut">Word bank</div><div class="serif" style="line-height:2">${bank.map(x=>`<span title="${esc(x.en)}" style="margin-right:10px">${esc(x.ko)} <small class="mut">${esc(x.en)}</small></span>`).join('')}</div>`:''}<textarea id="wx" placeholder="한국어로 쓰세요…" style="margin-top:10px">${d?esc(d.t):''}</textarea><button class="p w" onclick="wcheck()">Check my text</button><div id="wo"></div>`}
 function wcheck(){const k=WC,v=$('wx').value,X=tset(),sn=v.split(/[.!?。\n]+/).filter(s=>/[가-힣]/.test(s)).length,tk=toks(v),c={k:0,c:0,o:0,u:0},tp=new Set();let tw=0;
@@ -166,7 +168,7 @@ function startStudy(){const now=Date.now(),ws=Object.keys(S.words).filter(w=>S.w
  Q=due.concat(mix.map(w=>({w,m:isHard(w)?'intro':'card'})));SN=Math.max(1,Q.length);next()}
 function next(){cur=Q.shift();const c=$('st');
  if(!cur){const sem=Object.keys(S.words).filter(w=>!S.words[w].en).length,nb=S.bu||0;
-  c.innerHTML=`<p class="c"><b>All done for now</b></p><p class="mut c">${sem?sem+' episode words have no meaning yet (Vocabulary tab). ':''}${nb<UNITS.length?'A new lesson unit is a good next step.':'Come back later for your reviews.'}</p><div class="row" style="justify-content:center">${nb<UNITS.length?'<button class="p" onclick="tab(0)">Open Learn</button>':''}<button class="g" onclick="startStudy()">One more round</button></div>`;return}
+  c.innerHTML=`<h2 class="c">All done for now</h2><p class="mut c">${sem?sem+' episode words have no meaning yet (Vocabulary tab). ':''}${nb<UNITS.length?'A new lesson unit is a good next step.':'Come back later for your reviews.'}</p><div class="row" style="justify-content:center">${nb<UNITS.length?'<button class="p" onclick="tab(0)">Open Learn</button>':''}<button class="g" onclick="startStudy()">One more round</button></div>`;return}
  const o=S.words[cur.w],w=cur.w,E=exFor(w),pct=Math.max(0,Math.round((SN-Q.length-1)/SN*100)),
  head=`<div class="pb"><i style="width:${pct}%"></i></div><div class="mut c">${cur.m=='intro'?'New and tricky: just look first':cur.m=='mc'?'Pick the meaning':o.n?'Review':'New word'}</div>`,
  ex=E?`<div class="sen">${hl(w,E.k)}</div>`:'<div class="mut c" style="margin:14px 0">No short example yet. One appears once you know more words.</div>';
@@ -177,9 +179,9 @@ function next(){cur=Q.shift();const c=$('st');
   c.innerHTML=head+`<div class="big">${esc(w)}</div>${ex}<div class="opts" id="an">${opts.map(t=>`<button data-t="${esc(t)}" onclick="pick(this)">${esc(t)}</button>`).join('')}</div><div id="bt"></div>`;return}
  c.innerHTML=head+`<div class="big">${esc(w)}</div><div class="c">${spk(w)}</div>${ex}<div id="an" class="c" style="margin:12px;min-height:56px"></div><div id="bt"><button class="p w" onclick="show()">Show answer</button></div>`}
 function pick(b){const o=S.words[cur.w],ok=b.dataset.t==o.en;
- document.querySelectorAll('#an button').forEach(x=>{x.disabled=true;if(x.dataset.t==o.en){x.style.borderColor='var(--ok)';x.style.background='var(--ac2)'}});
- if(!ok)b.style.borderColor='var(--bad)';
- $('bt').innerHTML=`<div class="mut c">${ok?'Correct!':'Correct answer: '+esc(o.en)} ${esc(o.rom)}</div><button class="p w" onclick="ans(${ok?1:0})">Next</button>`}
+ document.querySelectorAll('#an button').forEach(x=>{x.disabled=true;if(x.dataset.t==o.en)x.classList.add('right')});
+ if(!ok)b.classList.add('wrong');
+ $('bt').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct!':'Not quite.'}</b>${esc(o.en)} · ${esc(o.rom)}</div><button class="p w" onclick="ans(${ok?1:0})">Next</button>`}
 function show(){const o=S.words[cur.w],E=exFor(cur.w);$('an').innerHTML=`<div class="en">${esc(o.en)}</div><div class="mut">${esc(o.rom)} ${o.base?'· base: '+esc(o.base):''}</div>${E&&E.e?`<div class="mut">${esc(E.e)}</div>`:''}`;
  $('bt').innerHTML='<div class="row"><button style="flex:1;padding:13px" onclick="ans(0)">Wrong</button><button class="p" style="flex:1;padding:13px" onclick="ans(1)">Correct</button></div>'}
 function ans(ok){const w=cur.w,o=S.words[w];o.n++;if(ok){o.box=Math.min(6,o.box+1);o.due=Date.now()+D[o.box]*864e5}else{o.box=0;o.due=0;o.m=(o.m||0)+1;Q.push({w,m:cur.m=='mc'?'mc':'card'})}
@@ -192,8 +194,8 @@ function eps(){const e=S.eps[+$('ep').value];if(!e){$('lns').innerHTML='<p class
  if($('ord').value==0)L.sort((a,b)=>a.u-b.u);
  $('lns').innerHTML=L.slice(0,150).map(x=>`<div class="ln">${esc(x.l).replace(/[가-힣]+/g,m=>`<span class="${known(stem(m))?'k':'u'}">${m}</span>`)} <span class="mut">${x.u?x.u+' new':'✓'}</span></div>`).join('')}
 function prog(){const ws=Object.values(S.words),tot=ws.reduce((a,o)=>a+o.f,0)||1,kn=ws.filter(o=>o.box>=3).reduce((a,o)=>a+o.f,0);
- const pct=Math.round(kn/tot*100),nl=ws.filter(o=>o.box>=3).length;
- const ep=S.eps.map(e=>{const ok=e.lines.filter(l=>toks(l).every(known)).length;return `<p>${esc(e.name)}: ${ok}/${e.lines.length} sentences fully understood<div class="bar"><i style="width:${Math.round(ok/e.lines.length*100)}%"></i></div></p>`}).join('');
- const days=Object.entries(S.log||{}).slice(-7).map(([d,n])=>`${d.slice(5)}: ${n}`).join(' · ');
- $('pg').innerHTML=`<b>Progress</b><p>Lessons: ${S.bu||0} of ${UNITS.length} units</p><p>${nl} of ${ws.length} words learned</p><p>Text coverage: <b>${pct}%</b> of spoken words<div class="bar"><i style="width:${pct}%"></i></div></p><p class="mut">Around 90–95% is enough to watch the episode with good comprehension.</p>${ep}<p class="mut">Cards per day: ${days||'—'}</p>`}
+ const pct=Math.round(kn/tot*100),nl=ws.filter(o=>o.box>=3).length,L=S.log||{},td=L[new Date().toISOString().slice(0,10)]||0;
+ const ep=S.eps.map(e=>{const ok=e.lines.filter(l=>toks(l).every(known)).length;return `<div class="epr"><div class="row"><span>${esc(e.name)}</span><span class="mut">${ok}/${e.lines.length} sentences understood</span></div><div class="bar"><i style="width:${Math.round(ok/e.lines.length*100)}%"></i></div></div>`}).join('');
+ const dy=Object.entries(L).slice(-7),mx=Math.max(1,...dy.map(x=>x[1]));
+ $('pg').innerHTML=`<h2>Progress</h2><div class="cov"><div class="ring big" style="--p:${pct}"><b>${pct}<small>%</small></b></div><div><b class="cap">Text coverage</b><p class="mut">of the spoken words in your episodes. Around 90–95% is enough to watch with good comprehension.</p></div></div><div class="stats"><div><b>${S.bu||0}<small>/${UNITS.length}</small></b><span>units</span></div><div><b>${nl}<small>/${ws.length}</small></b><span>words learned</span></div><div><b>${td}</b><span>cards today</span></div></div>${ep?`<h3>Episodes</h3>${ep}`:''}<h3>Last 7 days</h3>${dy.length?`<div class="days">${dy.map(([d,n])=>`<i title="${n} cards"><b>${n}</b><u style="height:${Math.max(8,Math.round(n/mx*80))}px"></u>${d.slice(5)}</i>`).join('')}</div>`:'<p class="mut">Study a few cards and your week appears here.</p>'}`}
 tab(0);

@@ -1,30 +1,33 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EDF2EE" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0C1224" media="(prefers-color-scheme:dark)">
 <title>KORVEX · Learn without limits</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M24 4a20 20 0 0 1 20 20' stroke='%232F4BFF'/%3E%3Cpath d='M44 24a20 20 0 0 1-20 20' stroke='%23E5283E'/%3E%3Cpath d='M24 44A20 20 0 0 1 4 24' stroke='%23F2A100'/%3E%3Cpath d='M4 24A20 20 0 0 1 24 4' stroke='%230FA37F'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M24 4a20 20 0 0 1 20 20' stroke='%232F4BFF'/%3E%3Cpath d='M44 24a20 20 0 0 1-20 20' stroke='%23D6213A'/%3E%3Cpath d='M24 44A20 20 0 0 1 4 24' stroke='%23F2A100'/%3E%3Cpath d='M4 24A20 20 0 0 1 24 4' stroke='%230A8A69'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Figtree:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..800&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head><body>
 <div class="app">
 <aside class="side">
 <a class="brand" href="./" aria-label="KORVEX home"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-width="6" stroke-linecap="round"><path d="M24 4a20 20 0 0 1 20 20" stroke="var(--l1)"/><path d="M44 24a20 20 0 0 1-20 20" stroke="var(--l2)"/><path d="M24 44A20 20 0 0 1 4 24" stroke="var(--l3)"/><path d="M4 24A20 20 0 0 1 24 4" stroke="var(--l4)"/></g><circle cx="24" cy="24" r="5.5" fill="currentColor"/></svg>
-<span><b class="wm">KORVEX</b><small class="tg">LEARN WITHOUT LIMITS</small></span></a>
+<span><b class="wm">KORVEX</b><small class="tg">Learn without limits</small></span></a>
 <nav id="nav" aria-label="Sections"></nav>
 <span class="chip" id="today"></span>
 </aside>
 <main>
 <section id="t0"><div id="bs"></div></section>
-<section id="t1"><div class="card"><b>1. Import an episode</b>
+<section id="t1"><h2>Import</h2><p class="mut lead">Bring in an episode and KORVEX turns its dialogue into your word list.</p>
+<div class="card step"><span class="sn">1</span><div><b>Add an episode</b>
 <p class="mut">Upload a .txt/.srt file with the transcript (or a .json progress file you saved earlier).</p>
 <div class="row"><input type="file" id="f" accept=".txt,.srt,.json,.vtt"><button class="g" onclick="paste()">Use pasted text</button></div>
-<textarea id="pt" placeholder="Or paste the transcript here…" style="margin-top:8px"></textarea></div>
-<div class="card"><b>2. Progress</b>
-<div class="row" style="margin-top:8px"><button class="p" onclick="dl()">Download progress (JSON)</button>
-<label class="mut">New words per lesson <input id="np" type="number" min="1" max="50" style="width:70px"></label></div>
-<p class="mut" id="sv">Progress is also saved in this browser. Download the JSON to back it up or use it on another device.</p></div></section>
-<section id="t2"><div class="card"><b>Easy mode: translate via file</b>
+<textarea id="pt" placeholder="Or paste the transcript here…" style="margin-top:10px"></textarea></div></div>
+<div class="card step"><span class="sn">2</span><div><b>Save your progress</b>
+<div class="row" style="margin-top:10px"><button class="p" onclick="dl()">Download progress (JSON)</button>
+<label class="mut">New words per lesson <input id="np" type="number" min="1" max="50" style="width:76px"></label></div>
+<p class="mut" id="sv">Progress is also saved in this browser. Download the JSON to back it up or use it on another device.</p></div></div></section>
+<section id="t2"><h2>Vocabulary</h2><p class="mut lead">Give each word a meaning and it joins your study cards.</p>
+<div class="card"><b>Easy mode: translate via file</b>
 <p class="mut">1) Download the pending words. 2) Send the file to Claude and ask it to return the filled-in JSON. 3) Import the file it gives you.</p>
 <div class="row"><button class="p" onclick="expP()">Download pending words</button>
 <label class="mut">Import translations: <input type="file" id="fi" accept=".json,.txt"></label></div>
@@ -32,19 +35,18 @@
 <div class="card"><b>Alternative: copy and paste</b>
 <p class="mut">1) Copy the prompt, 2) paste it into Claude, 3) paste the reply (JSON) below.</p>
 <div class="row"><button class="g" onclick="mkPrompt()">Generate prompt (60 most frequent words without a meaning)</button></div>
-<textarea id="pr" readonly placeholder="The prompt appears here" style="margin-top:8px"></textarea>
-<div class="row"><button class="g" onclick="cp()">Copy</button></div>
-<textarea id="rs" placeholder="Paste the JSON Claude returned here" style="margin-top:8px"></textarea>
-<div class="row" style="margin-top:8px"><button class="p" onclick="imp()">Import meanings</button><span class="mut" id="im"></span></div></div>
-<div class="card"><input id="q" placeholder="Filter…" oninput="vocab()" style="width:100%;margin-bottom:8px">
+<textarea id="pr" readonly placeholder="The prompt appears here" style="margin-top:10px"></textarea>
+<div class="row" style="margin-top:8px"><button class="g" onclick="cp()">Copy</button></div>
+<textarea id="rs" placeholder="Paste the JSON Claude returned here" style="margin-top:10px"></textarea>
+<div class="row" style="margin-top:10px"><button class="p" onclick="imp()">Import meanings</button><span class="mut" id="im"></span></div></div>
+<div class="card"><input id="q" placeholder="Filter words…" oninput="vocab()" style="width:100%;margin-bottom:8px;border-radius:99px">
 <table id="vt"></table></div></section>
 <section id="t3"><div class="card" id="st"></div></section>
-<section id="t4"><div class="card"><div class="row"><b>Episode sentences</b>
-<select id="ep" onchange="eps()"></select>
-<select id="ord" onchange="eps()"><option value="0">Easiest first</option><option value="1">Original order</option></select></div>
-<p class="mut"><span class="k">green</span> = already known · <span class="u">red</span> = still to learn</p><div id="lns"></div></div></section>
-<section id="t5"><div class="card" id="pg"></div></section>
-<section id="t6"><div class="card" id="wv"></div></section>
+<section id="t4"><h2>Episode</h2><p class="mut lead"><span class="k">Green</span> words you know, <span class="u">red</span> words still to learn.</p>
+<div class="card"><div class="row" style="margin-bottom:6px"><select id="ep" onchange="eps()"></select>
+<select id="ord" onchange="eps()"><option value="0">Easiest first</option><option value="1">Original order</option></select></div><div id="lns"></div></div></section>
+<section id="t5"><div id="pg"></div></section>
+<section id="t6"><div id="wv"></div></section>
 </main>
 </div>
 <script src="js/curriculum.js"></script>
