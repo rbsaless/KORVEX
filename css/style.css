@@ -131,3 +131,7 @@ details:not(.topic){border:1px solid var(--bd);border-radius:20px;padding:0 18px
 @media(max-width:480px){h2{font-size:29px}.card,.tile{padding:20px}.cov{flex-direction:column;text-align:center}.lane{padding-left:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cele path{stroke-dashoffset:0!important}}
 .gem input[type=password],.gem input[type=text]{flex:1;min-width:190px}.gem a{color:var(--ac);font-weight:700}details.alt{margin:0 0 14px}details.alt>.card{margin:0 0 12px;background:var(--bg)}
+
+.sbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}.sbar span{background:var(--bg2);padding:5px 12px;border-radius:99px;font-size:13px;font-weight:600}
+.rcq{font:700 clamp(30px,9vw,46px)/1.2 var(--dp)}
+.czq{font:700 clamp(26px,7vw,40px)/1.5 var(--ko)}.blk{display:inline-block;min-width:2em;margin:0 4px;border-bottom:4px solid currentColor;opacity:.55}

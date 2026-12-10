@@ -45,7 +45,7 @@
 <div class="row" style="margin-top:10px"><button class="p" onclick="imp()">Import meanings</button><span class="mut" id="im"></span></div></div></details>
 <div class="card" style="margin-top:14px"><input id="q" placeholder="Filter words…" oninput="vocab()" style="width:100%;margin-bottom:8px;border-radius:99px">
 <table id="vt"></table></div></section>
-<section id="t3"><div class="card" id="st"></div></section>
+<section id="t3"><div class="row" style="justify-content:center;margin-bottom:10px"><button class="g sm" onclick="startStudy()">Words</button><button class="g sm" onclick="startPart()">Particles</button></div><div class="card" id="st"></div></section>
 <section id="t4"><h2>Episode</h2><p class="mut lead"><span class="k">Green</span> words you know, <span class="u">red</span> words still to learn.</p>
 <div class="card"><div class="row" style="margin-bottom:6px"><select id="ep" onchange="eps()"></select>
 <select id="ord" onchange="eps()"><option value="0">Easiest first</option><option value="1">Original order</option></select></div><div id="lns"></div></div></section>
@@ -55,7 +55,7 @@
 <div class="card"><b>Save progress</b>
 <p class="mut">Downloads a JSON file with your words, episodes and reviews. If Google Drive is set up below, it is also uploaded there.</p>
 <div class="row" style="margin-top:10px"><button class="p" onclick="dl()">Save progress</button>
-<label class="mut">New words per lesson <input id="np" type="number" min="1" max="50" style="width:76px"></label></div>
+<label class="mut">Words per study block <input id="np" type="number" min="1" max="50" style="width:76px"></label></div>
 <p class="mut" id="sv"></p></div>
 <div class="card" id="gd-box"></div>
 <div class="card"><b>Load progress</b>

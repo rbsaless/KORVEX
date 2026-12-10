@@ -162,32 +162,97 @@ function exFor(w){const o=S.words[w];if(o.b)return o.ex?{k:o.ex,e:o.exEn}:null;l
  S.eps.forEach(e=>e.lines.forEach(l=>{if(l.length>22||(best&&l.length>=best.length))return;const t=toks(l);
   if(t.includes(w)&&t.every(x=>x==w||(S.words[x]&&S.words[x].n>0)))best=l}));return best?{k:best}:null}
 function startStudy(){document.body.classList.add('focus');const now=Date.now(),ws=Object.keys(S.words).filter(w=>S.words[w].en),np=S.np||10;
- const due=ws.filter(w=>S.words[w].n>0&&S.words[w].due<=now).map(w=>({w,m:'card'}));
+ const dueAll=ws.filter(w=>S.words[w].n>0&&S.words[w].due<=now).sort((a,b)=>S.words[a].due-S.words[b].due),due=dueAll.slice(0,np).map(w=>({w,m:modeFor(w)})),room=Math.max(0,np-due.length);
  const pool=ws.filter(w=>!S.words[w].n).sort((a,b)=>(!!exFor(b)-!!exFor(a))||S.words[b].f-S.words[a].f);
  const nE=pool.filter(w=>!isHard(w)),nH=pool.filter(isHard);
- let h=nH.slice(0,Math.floor(np/3)),e=nE.slice(0,np-h.length);h=nH.slice(0,np-e.length);
+ let h=nH.slice(0,Math.floor(room/3)),e=nE.slice(0,room-h.length);h=nH.slice(0,room-e.length);
  const mix=[];while(e.length||h.length){mix.push(...e.splice(0,2));mix.push(...h.splice(0,1))}
- Q=due.concat(mix.map(w=>({w,m:isHard(w)?'intro':'card'})));SN=Math.max(1,Q.length);next()}
+ Q=due.concat(mix.map(w=>({w,m:isHard(w)?'intro':'card'})));SN=Math.max(1,Q.length);
+ BS={nd:due.length,nn:mix.length,dueLeft:dueAll.length-due.length,poolLeft:pool.length-mix.length,tot:ws.length,kn:ws.filter(w=>S.words[w].box>=3).length};next()}
+let BS={nd:0,nn:0};
+const statsBar=()=>`<div class="sbar"><span>${BS.nd} to review</span><span>${BS.nn} new</span><span>${BS.kn}/${BS.tot} words learned</span></div>`;
+const fmtD=d=>d<=0?'<1d':d+'d';
+// SRS: grade 0 Again, 1 Hard, 2 Good, 3 Easy -> new box and interval (days)
+function nxt(o,g){let b=o.box||0;if(g==0)return{box:0,d:0};
+ if(g==1){b=Math.max(1,b);return{box:b,d:Math.max(1,Math.round(D[b]*.6))}}
+ b=Math.min(6,b+(g==3?2:1));return{box:b,d:D[b]}}
 function next(){cur=Q.shift();const c=$('st');
  if(!cur){const sem=Object.keys(S.words).filter(w=>!S.words[w].en).length,nb=S.bu||0;
-  c.innerHTML=`<h2 class="c">All done for now</h2><p class="mut c">${sem?sem+' episode words have no meaning yet (Vocabulary tab). ':''}${nb<UNITS.length?'A new lesson unit is a good next step.':'Come back later for your reviews.'}</p><div class="row" style="justify-content:center">${nb<UNITS.length?'<button class="p" onclick="tab(0)">Open Learn</button>':''}<button class="g" onclick="startStudy()">One more round</button></div>`;return}
- const o=S.words[cur.w],w=cur.w,E=exFor(w),pct=Math.max(0,Math.round((SN-Q.length-1)/SN*100)),
- head=`<div class="pb"><i style="width:${pct}%"></i></div><div class="mut c">${cur.m=='intro'?'New and tricky: just look first':cur.m=='mc'?'Pick the meaning':o.n?'Review':'New word'}</div>`,
+  const more=(BS.dueLeft||0)+(BS.poolLeft||0);
+  c.innerHTML=`<h2 class="c">${BS.nd+BS.nn>0?'Block complete!':'All done for now'}</h2>${BS.nd+BS.nn>0?`<div class="sbar"><span>${BS.nd} reviewed</span><span>${BS.nn} new</span><span>${BS.dueLeft||0} reviews waiting</span><span>${BS.poolLeft||0} new waiting</span></div>`:''}<p class="mut c">${sem?sem+' episode words have no meaning yet (Vocabulary tab). ':''}${nb<UNITS.length?'A new lesson unit is a good next step.':'Come back later for your reviews.'}</p><div class="row" style="justify-content:center">${nb<UNITS.length?'<button class="p" onclick="tab(0)">Open Learn</button>':''}${more?`<button class="p" onclick="startStudy()">Next block of ${S.np||10}</button>`:''}<button class="g" onclick="startPart()">Practice particles</button></div>`;return}
+ const o=S.words[cur.w],w=cur.w,E=exFor(w),left=new Set(Q.map(x=>x.w).concat(w)).size,dn=Math.max(0,SN-left),pct=Math.round(dn/SN*100),
+ head=`<div class="pb"><i style="width:${pct}%"></i></div><div class="mut c"><b>Word ${Math.min(SN,dn+1)} of ${SN}</b></div>${statsBar()}<div class="mut c">${cur.m=='intro'?'New and tricky: just look first':cur.m=='mc'?'Pick the meaning':cur.m=='rc'?'Recall: type it in Korean':cur.m=='cz'?'Fill the blank':o.n?'Review':'New word'}</div>`,
  ex=E?`<div class="sen">${hl(w,E.k)}</div>`:'<div class="mut c" style="margin:14px 0">No short example yet. One appears once you know more words.</div>';
  if(cur.m=='intro'){c.innerHTML=head+`<div class="big">${esc(w)}</div><div class="c">${spk(w)}</div><div class="en">${esc(o.en)}</div><div class="mut c">${esc(o.rom)} ${o.base?'· base: '+esc(o.base):''}</div>${E?`<div class="sen">${hl(w,E.k)}${E.e?`<div class="tr">${esc(E.e)}</div>`:''}</div>`:ex}<button class="p w" onclick="Q.splice(Math.min(3,Q.length),0,{w:cur.w,m:'mc'});next()">Got it</button>`;return}
  if(cur.m=='mc'){const others=[...new Set(Object.keys(S.words).filter(x=>x!=w&&S.words[x].en).map(x=>S.words[x].en))].filter(t=>t!=o.en);
   if(!others.length){cur.m='card';Q.unshift(cur);return next()}
   const opts=shuf(shuf(others).slice(0,3).concat(o.en));
   c.innerHTML=head+`<div class="big">${esc(w)}</div>${ex}<div class="opts" id="an">${opts.map(t=>`<button data-t="${esc(t)}" onclick="pick(this)">${esc(t)}</button>`).join('')}</div><div id="bt"></div>`;return}
+ if(cur.m=='rc'){rcShow(head);return}
+ if(cur.m=='cz'){czShow(head);return}
  c.innerHTML=head+`<div class="big">${esc(w)}</div><div class="c">${spk(w)}</div>${ex}<div id="an" class="c" style="margin:12px;min-height:56px"></div><div id="bt"><button class="p w" onclick="show()">Show answer</button></div>`}
 function pick(b){const o=S.words[cur.w],ok=b.dataset.t==o.en;
  document.querySelectorAll('#an button').forEach(x=>{x.disabled=true;if(x.dataset.t==o.en)x.classList.add('right')});
  if(!ok)b.classList.add('wrong');
- $('bt').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct!':'Not quite.'}</b>${esc(o.en)} · ${esc(o.rom)}</div><button class="p w" onclick="ans(${ok?1:0})">Next</button>`}
+ $('bt').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct!':'Not quite.'}</b>${esc(o.en)} · ${esc(o.rom)}</div><button class="p w" onclick="ans(${ok?2:0})">Next</button>`}
 function show(){const o=S.words[cur.w],E=exFor(cur.w);$('an').innerHTML=`<div class="en">${esc(o.en)}</div><div class="mut">${esc(o.rom)} ${o.base?'· base: '+esc(o.base):''}</div>${E&&E.e?`<div class="mut">${esc(E.e)}</div>`:''}`;
- $('bt').innerHTML='<div class="row"><button style="flex:1;padding:13px" onclick="ans(0)">Wrong</button><button class="p" style="flex:1;padding:13px" onclick="ans(1)">Correct</button></div>'}
-function ans(ok){const w=cur.w,o=S.words[w];o.n++;if(ok){o.box=Math.min(6,o.box+1);o.due=Date.now()+D[o.box]*864e5}else{o.box=0;o.due=0;o.m=(o.m||0)+1;Q.push({w,m:cur.m=='mc'?'mc':'card'})}
+ const bx=(g,l)=>{const r=nxt(o,g);return `<button class="${g==2?'p':''}" style="flex:1;padding:12px 4px;line-height:1.3" onclick="ans(${g})">${l}<br><small>${fmtD(r.d)}</small></button>`};
+ $('bt').innerHTML=`<div class="row">${bx(0,'Again')}${bx(1,'Hard')}${bx(2,'Good')}${bx(3,'Easy')}</div>`}
+function ans(g){const w=cur.w,o=S.words[w];o.n++;const r=nxt(o,g);o.box=r.box;o.due=g?Date.now()+r.d*864e5:0;if(!g){o.m=(o.m||0)+1;Q.push({w,m:cur.m=='mc'?'mc':'card'})}
  const d=new Date().toISOString().slice(0,10);S.log=S.log||{};S.log[d]=(S.log[d]||0)+1;save();$('today').textContent=S.log[d]+' cards today';next()}
+
+// ---------- RECALL (English -> Korean) ----------
+// Only for words you already know a bit (box>=2) and that have a clear meaning (not particles/fillers).
+const rcOK=w=>{const o=S.words[w];return !!(o&&o.en&&o.n>0&&o.box>=2&&!isHard(w))};
+const gbtn=(o,g,l)=>{const r=nxt(o,g);return `<button class="${g==2?'p':''}" style="flex:1;padding:12px 4px;line-height:1.3" onclick="ans(${g})">${l}<br><small>${fmtD(r.d)}</small></button>`};
+function rcShow(head){const o=S.words[cur.w];
+ $('st').innerHTML=head+`<div class="big rcq">${esc(o.en)}</div><input id="rci" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="한글로 입력…" style="width:100%;font-size:26px;text-align:center;border-radius:99px;margin:14px 0 6px"><div class="opts" id="ro"></div><div id="bt"><button class="p w" onclick="rcCheck()">Check</button><div class="row" style="justify-content:center;margin-top:10px"><button class="g sm" onclick="rcHint()">Hint</button><button class="g sm" onclick="rcOpts()">No Korean keyboard? Show options</button></div></div>`;
+ const i=$('rci');i.onkeydown=e=>{if(e.key=='Enter')rcCheck()};setTimeout(()=>i.focus(),50)}
+function rcAcc(){const o=S.words[cur.w],a=new Set();Object.keys(S.words).forEach(x=>{const y=S.words[x];if(y.en==o.en){a.add(x.normalize('NFC'));if(y.base)a.add(y.base.normalize('NFC'))}});return a}
+function rcEnd(ok,gr){const o=S.words[cur.w];
+ $('bt').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct!':'Not quite.'}</b>${esc(cur.w)} · ${esc(o.rom)}${ok?'':' (it comes back in this block)'}</div>`+(gr?`<div class="row">${gr.map(x=>gbtn(o,x[0],x[1])).join('')}</div>`:'<button class="p w" onclick="ans(0)">Next</button>')}
+function rcCheck(){const i=$('rci');if(!i||i.disabled)return;const v=i.value.normalize('NFC').replace(/\s+/g,'');if(!v)return;
+ const ok=rcAcc().has(v);i.disabled=true;say(cur.w);rcEnd(ok,ok?[[1,'Hard'],[2,'Good'],[3,'Easy']]:null)}
+function rcHint(){const i=$('rci');if(i&&!i.disabled)i.placeholder=cur.w[0]+'…'}
+function rcOpts(){const o=S.words[cur.w],others=Object.keys(S.words).filter(x=>x!=cur.w&&S.words[x].en&&S.words[x].en!=o.en);if(!others.length)return;
+ $('rci').disabled=true;$('ro').innerHTML=shuf(shuf(others).slice(0,3).concat(cur.w)).map(t=>`<button style="font-family:var(--ko)" data-t="${esc(t)}" onclick="rcPick(this)">${esc(t)}</button>`).join('');
+ $('bt').innerHTML='<p class="mut c">With options, the answer counts as Hard.</p>'}
+function rcPick(b){const ok=b.dataset.t==cur.w;document.querySelectorAll('#ro button').forEach(x=>{x.disabled=true;if(x.dataset.t==cur.w)x.classList.add('right')});if(!ok)b.classList.add('wrong');say(cur.w);
+ const o=S.words[cur.w];$('bt').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct!':'Not quite.'}</b>${esc(cur.w)} · ${esc(o.rom)}</div><button class="p w" onclick="ans(${ok?1:0})">Next</button>`}
+
+// ---------- CLOZE (fill the blank in a sentence) ----------
+// Uses the example sentences the app already stores. Needs a sentence that contains the word plus something else.
+function czFor(w){const E=exFor(w);if(!E||!E.k||!E.k.includes(w)||!E.k.replace(w,'').trim())return null;return{k:E.k,e:E.e||''}}
+function modeFor(w){const o=S.words[w],C=o.box>=1&&czFor(w),cz=!!C&&(!!C.e||!isHard(w));
+ if(rcOK(w))return cz&&(o.n%2)?'cz':'rc';return cz?'cz':'card'}
+function czShow(head){const w=cur.w,o=S.words[w],C=czFor(w),
+ others=Object.keys(S.words).filter(x=>x!=w&&S.words[x].en&&S.words[x].en!=o.en&&!(C&&C.k.includes(x)));
+ if(!C||!others.length){cur.m='card';Q.unshift(cur);return next()}
+ const i=C.k.indexOf(w),blank=esc(C.k.slice(0,i))+'<span class="blk">___</span>'+esc(C.k.slice(i+w.length)),
+ hint=C.e?esc(C.e):'The missing word means: <b>'+esc(o.en)+'</b>';
+ $('st').innerHTML=head+`<div class="big czq">${blank}</div><div class="c mut" style="margin:8px 0">${hint}</div><div class="opts" id="ro">${shuf(shuf(others).slice(0,3).concat(w)).map(t=>`<button style="font-family:var(--ko)" data-t="${esc(t)}" onclick="czPick(this)">${esc(t)}</button>`).join('')}</div><div id="bt"></div>`}
+function czPick(b){const w=cur.w,ok=b.dataset.t==w,C=czFor(w);
+ document.querySelectorAll('#ro button').forEach(x=>{x.disabled=true;if(x.dataset.t==w)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(C)say(C.k);
+ $('bt').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct!':'Not quite.'}</b>${C?hl(w,C.k):esc(w)}${C&&C.e?'<br><small>'+esc(C.e)+'</small>':''}</div><button class="p w" onclick="ans(${ok?2:0})">Next</button>`}
+
+// ---------- PARTICLES (은/는, 이/가, 을/를) ----------
+// The rule is mechanical: noun ends in a consonant -> first form; ends in a vowel -> second form.
+const FIN=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const finOf=n=>{const c=n.charCodeAt(n.length-1)-44032;return c>=0&&c<11172?c%28:0};
+const PF={sub:{t:'Subject',f:['이','가'],v:'있어요',m:'there is'},obj:{t:'Object',f:['을','를'],v:'주세요',m:'please give me'},top:{t:'Topic',f:['은','는'],v:'좋아요',m:'is good'}};
+const PN=[['물','mul','water'],['밥','bap','rice, meal'],['책','chaek','book'],['집','jip','house'],['돈','don','money'],['빵','ppang','bread'],['차','cha','tea or car'],['우유','uyu','milk'],['사과','sagwa','apple'],['커피','keopi','coffee'],['친구','chingu','friend'],['학교','hakgyo','school'],['학생','haksaeng','student'],['가방','gabang','bag'],['의자','uija','chair'],['시계','sigye','watch, clock'],['나무','namu','tree'],['하늘','haneul','sky'],['사람','saram','person'],['음식','eumsik','food'],['김치','gimchi','kimchi'],['고기','gogi','meat'],['과일','gwail','fruit'],['라면','ramyeon','ramen'],['모자','moja','hat'],['꽃','kkot','flower'],['편지','pyeonji','letter'],['이름','ireum','name'],['신발','sinbal','shoes'],['우산','usan','umbrella'],['선생님','seonsaengnim','teacher'],['영화','yeonghwa','movie']];
+let PQ=[],PS={};
+function startPart(){document.body.classList.add('focus');const n=Math.min(PN.length,S.np||10),fams=Object.keys(PF);
+ PQ=shuf(PN).slice(0,n).map((x,i)=>({n:x,k:fams[i%3]}));PQ=shuf(PQ);PS={t:PQ.length,ok:0,f:{sub:[0,0],obj:[0,0],top:[0,0]}};pNext()}
+function pNext(){const c=$('st'),q=PQ[0];
+ if(!q){S.pt=S.pt||{n:0,ok:0};S.pt.n+=PS.t;S.pt.ok+=PS.ok;save();
+  c.innerHTML=`<h2 class="c">Particles: ${PS.ok}/${PS.t}</h2><div class="sbar">${Object.keys(PF).map(k=>`<span>${PF[k].t} ${PF[k].f[0]}/${PF[k].f[1]}: ${PS.f[k][0]}/${PS.f[k][1]}</span>`).join('')}</div><p class="mut c">All time: ${S.pt.ok}/${S.pt.n} (${Math.round(S.pt.ok/S.pt.n*100)}%)</p><div class="row" style="justify-content:center"><button class="p" onclick="startPart()">Practice again</button><button class="g" onclick="startStudy()">Back to words</button></div>`;return}
+ const F=PF[q.k],done=PS.t-PQ.length;
+ c.innerHTML=`<div class="pb"><i style="width:${Math.round(done/PS.t*100)}%"></i></div><div class="mut c"><b>Particles · ${done+1} of ${PS.t}</b></div><div class="mut c">${F.t} particle (${F.f[0]} / ${F.f[1]})</div><div class="big czq">${q.n[0]}<span class="blk">___</span> ${F.v}.</div><div class="c mut" style="margin:8px 0">${q.n[2]} (${q.n[1]}) · ${F.v} = ${F.m}</div><div class="opts" id="ro">${shuf(F.f.slice()).map(t=>`<button style="font-family:var(--ko);font-size:24px;text-align:center" data-t="${t}" onclick="pPick(this)">${t}</button>`).join('')}</div><div id="bt"></div>`}
+function pPick(b){const q=PQ[0],F=PF[q.k],f=finOf(q.n[0]),right=f?F.f[0]:F.f[1],ok=b.dataset.t==right;
+ document.querySelectorAll('#ro button').forEach(x=>{x.disabled=true;if(x.dataset.t==right)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+ PS.f[q.k][1]++;if(ok){PS.ok++;PS.f[q.k][0]++}say(q.n[0]+right+' '+F.v);
+ $('bt').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct!':'Not quite.'}</b>${q.n[0]}<mark>${right}</mark> ${F.v}<br><small>${q.n[0]} ends in ${f?'the consonant '+FIN[f]+' → '+F.f[0]:'a vowel → '+F.f[1]}.<br>Tip: consonant + ${PF.top.f[0]} / ${PF.sub.f[0]} / ${PF.obj.f[0]} · vowel + ${PF.top.f[1]} / ${PF.sub.f[1]} / ${PF.obj.f[1]}</small></div><button class="p w" onclick="PQ.shift();pNext()">Next</button>`}
 
 // ---------- EPISODE / PROGRESS ----------
 function epSel(){$('ep').innerHTML=S.eps.map((e,i)=>`<option value="${i}">${esc(e.name)}</option>`).join('');eps()}
